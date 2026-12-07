@@ -6,6 +6,24 @@
 /** `approved` is the only status the normal app shows. It needs a human reviewer; code never sets it. */
 export type HelmContentStatus = 'draft' | 'reviewed' | 'approved' | 'expired';
 
+export type HelmDiscoveryLabel = Readonly<{ id: string; label: string }>;
+
+export type HelmMethodOrigin = Readonly<{
+  approach: HelmDiscoveryLabel;
+  relationship: 'psychoeducation' | 'technique' | 'adaptation' | 'inspiration';
+}>;
+
+export const HELM_METHOD_RELATIONSHIP_LABEL = {
+  psychoeducation: 'Psicoeducação',
+  technique: 'Técnica derivada',
+  adaptation: 'Adaptação',
+  inspiration: 'Inspiração metodológica',
+} as const satisfies Record<HelmMethodOrigin['relationship'], string>;
+
+export function helmMethodLabel(origin: HelmMethodOrigin): string {
+  return `${HELM_METHOD_RELATIONSHIP_LABEL[origin.relationship]} · ${origin.approach.label}`;
+}
+
 /** How much confidence the evidence deserves, in words. "Proven" is never used. */
 export type HelmCertainty = 'solid' | 'moderate' | 'limited' | 'common' | 'unassessed';
 
@@ -52,6 +70,7 @@ export type HelmTip = {
   minutes: number;
   /** Behaviour Change Technique codes (only 1.4, 2.3 and 2.4 were confirmed against the taxonomy). */
   bct?: string[];
+  methodOrigins?: readonly HelmMethodOrigin[];
   status: HelmContentStatus;
   reviewedBy?: string;
   reviewedAt?: string;
@@ -84,6 +103,7 @@ export type HelmVideo = {
   license?: 'unknown' | 'link_only' | 'permitted';
   /** Never picked for the daily queue; only reached by choice. */
   sensitive?: boolean;
+  methodOrigins?: readonly HelmMethodOrigin[];
   status: HelmContentStatus;
   reviewedBy?: string;
   reviewedAt?: string;
@@ -169,6 +189,7 @@ export type HelmConcept = {
   relatedConceptIds: string[];
   relatedTipIds: string[];
   practiceId?: string;
+  methodOrigins?: readonly HelmMethodOrigin[];
   offlineAvailable: boolean;
   status: HelmContentStatus;
   reviewedBy?: string;
@@ -193,7 +214,7 @@ export type HelmLibraryState = {
   hiddenTodayOn?: string;
   /** Shows drafts to reviewers. Off by default and always labelled. */
   reviewMode: boolean;
-  /** Saved item IDs (tips, concepts, videos, or user items) in "Minha coleção". Optional for backwards compatibility. */
+  /** Saved library IDs and exact reading keys, without titles or content. */
   savedIds?: string[];
   /** Honest offline filter for Library: hides external video links and highlights local offline content. */
   offlineMode?: boolean;

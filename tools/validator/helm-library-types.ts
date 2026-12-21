@@ -198,6 +198,8 @@ export type HelmConcept = {
   expiresAt: string;
 };
 
+export type AcervoReadingProgress = Readonly<{ offset: number; completed: boolean }>;
+
 export type HelmLibraryState = {
   uses: HelmTipUse[];
   videoNotes: HelmVideoNote[];
@@ -220,6 +222,10 @@ export type HelmLibraryState = {
   offlineMode?: boolean;
   /** Items the user chose not to see again (any tip, concept or video). A one-tap veto over reviewed content. */
   hiddenIds?: string[];
+  /** Posição local na leitura inicial do assunto Começar. */
+  acervoReading?: Record<string, AcervoReadingProgress>;
+  /** Compatibilidade com os dados da primeira versão da tela de exploração. */
+  openingReading?: AcervoReadingProgress;
 };
 
 export function emptyLibraryState(): HelmLibraryState {
